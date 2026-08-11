@@ -19,7 +19,8 @@ const emit = defineEmits(['close'])
 const editor = reactive({
   type:null,
   title:'',
-  text:''
+  text:'',
+  loading: false
 })
 
 const types=[
@@ -30,6 +31,59 @@ const types=[
   {id:5,name:'踩坑记录',desc:'将你遇到的坑分享给大家，防止其他人再次入坑'}
 ]
 
+Quill.register('modules/ImageResize',ImageResize)
+Quill.register('modules/ImageExtend',ImageExtend)
+
+const editorOptions={
+  modules:{
+    toolbar:{
+      container:[
+        "bold","italic","underline","strike","clean",
+        {color:[]},{'background':[]},
+        {size:["small",false,"large","huge"]},
+        {header:[1,2,3,4,5,6,false]},
+        {list:"ordered"},{list:"bullet"},{align:[]},
+        "blockquote","code-block","link","image",
+        {indent:'-1'},{indent:'+1'}
+      ],
+      handlers:{
+        'image':function(){
+          QuillWatch.emit(this.quill.id)
+        }
+      }
+    },
+    imageResize:{
+      modules:['Resize','DisplaySize']
+    },
+    ImageExtend:{
+      action:axios.defaults.baseURL+'/api/image/cache',
+      name:'file',
+      size:5,
+      loading:true,
+      accept:'image/png,image/jpeg',
+      response:(resp)=>{
+        if(resp.data) {
+          return axios.defaults.baseURL+'/images'+resp.data
+        }else{
+          return null
+        }
+      },
+      methods:'POST',
+      headers:xhr=>{
+        xhr.setRequestHeader('Authorization',accessHeader().Authorization);
+      },
+      start:()=>editor.uploading=true,
+      success:()=>{
+        ElMessage.success('图片上传成功')
+        editor.uploading=false
+      },
+      error:()=>{
+        ElMessage.warning('图片上传失败，请联系管理员')
+        editor.uploading=false
+      }
+    }
+  }
+}
 </script>
 
 <template>
@@ -55,9 +109,13 @@ const types=[
                     style="height:100%"/>
         </div>
       </div>
-      <div style="margin-top:15px;height:300px;overflow:hidden;">
+      <div style="margin-top:15px;height:300px;overflow:hidden;"
+           v-loading="editor.loading"
+           element-loading-text="正在上传图片，请稍后">
         <quill-editor v-model:content="editor.text" style="height:calc(100% - 55px)"
-          placeholder="今天想分享点什么呢？"/>
+                      content-type="delta"
+                      placeholder="今天想分享点什么呢？"
+                      :options="editorOptions"/>
       </div>
       <div style="display:flex;justify-content:space-between;margin-top:5px">
         <div style="color:grey;font-size:13px">
