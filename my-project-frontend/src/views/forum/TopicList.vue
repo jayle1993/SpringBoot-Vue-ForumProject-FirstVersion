@@ -57,5 +57,8 @@ const editor=ref(false);
     cursor: pointer;
   }
 }
+.dark .create-topic {
+  background-color: #232323;
+}
 
 </style>
