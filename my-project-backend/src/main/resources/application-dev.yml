@@ -6,17 +6,17 @@ springdoc:
 spring:
   mail:
     host: smtp.163.com
-    username: javastudy111@163.com
-    password: VKQFYZMUSUZGSGEG
+    username: javaspringpython@163.com
+    password: SJhwpXuwdqrG6HR2
   rabbitmq:
     addresses: localhost
     username: admin
     password: admin
     virtual-host: /
   datasource:
-    url: jdbc:mysql://localhost:3306/test
+    url: jdbc:mysql://localhost:3306/study
     username: root
-    password: 123456
+    password: Root@2026
     driver-class-name: com.mysql.cj.jdbc.Driver
   security:
     jwt:
@@ -39,3 +39,9 @@ spring:
       origin: '*'
       credentials: false
       methods: '*'
+  minio:
+    endpoint: 'http://localhost:9000'
+    username: 'admin'
+    password: 'password'
+  weather:
+    key: 2b509bea2ac14f47ade1daa40ac6a8ef

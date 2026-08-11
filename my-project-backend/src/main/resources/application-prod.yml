@@ -43,3 +43,9 @@ spring:
       origin: '*'
       credentials: false
       methods: '*'
+  minio:
+    endpoint: 'http://localhost:9000'
+    username: 'admin'
+    password: 'password'
+  weather:
+    key: 2b509bea2ac14f47ade1daa40ac6a8ef

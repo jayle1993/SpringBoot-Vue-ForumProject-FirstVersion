@@ -54,6 +54,7 @@ public class SecurityConfiguration {
         return http
                 .authorizeHttpRequests(conf -> conf
                         .requestMatchers("/api/auth/**", "/error").permitAll()
+                        .requestMatchers("/images/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().hasAnyRole(Const.ROLE_DEFAULT)
                 )
@@ -98,8 +99,14 @@ public class SecurityConfiguration {
             writer.write(RestBean
                     .forbidden(exception.getMessage()).asJsonString());
         } else if(exceptionOrAuthentication instanceof Exception exception) {
-            writer.write(RestBean
-                    .unauthorized(exception.getMessage()).asJsonString());
+            // 判断：当前请求是不是登录接口
+            if (request.getServletPath().equals("/api/auth/login")) {
+                // 登录接口失败：密码错误，返回400，不走unauthorized
+                writer.write(RestBean.failure(400, "用户名或密码错误").asJsonString());
+            } else {
+                // 其他接口：未携带有效Token，返回标准401
+                writer.write(RestBean.unauthorized(exception.getMessage()).asJsonString());
+            }
         } else if(exceptionOrAuthentication instanceof Authentication authentication){
             User user = (User) authentication.getPrincipal();
             Account account = service.findAccountByNameOrEmail(user.getUsername());

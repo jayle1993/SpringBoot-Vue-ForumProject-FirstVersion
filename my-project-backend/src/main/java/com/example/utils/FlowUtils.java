@@ -63,6 +63,10 @@ public class FlowUtils {
                 });
     }
 
+    public boolean limitPeriodCounterCheck(String counterKey,int frequency, int period){
+        return this.internalCheck(counterKey,frequency,period,overlock->!overlock);
+    }
+
     /**
      * 内部使用请求限制主要逻辑
      * @param key 计数键
