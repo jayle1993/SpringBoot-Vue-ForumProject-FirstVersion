@@ -3,9 +3,12 @@ import LightCard from "@/components/LightCard.vue";
 import {CollectionTag, EditPen} from "@element-plus/icons-vue";
 import TopicEditor from "@/components/TopicEditor.vue";
 import {ref} from "vue";
+import {get} from "@/net/index.js"
 
-const editor=ref(false);
+const editor=ref(false)
+const list=ref(null)
 
+get('/api/forum/list-topic?page=0&type=0',data=>list.value=data)
 </script>
 
 <template>
@@ -20,8 +23,9 @@ const editor=ref(false);
 
       </light-card>
       <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
-        <light-card style="height:150px" v-for="item in 10">
-
+        <light-card style="height:150px" v-for="item in list">
+          <div>{{item.title}}</div>
+          <div>{{item.text}}</div>
         </light-card>
       </div>
     </div>
