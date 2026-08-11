@@ -1,14 +1,18 @@
 <script setup>
-
 import LightCard from "@/components/LightCard.vue";
 import {CollectionTag, EditPen} from "@element-plus/icons-vue";
+import TopicEditor from "@/components/TopicEditor.vue";
+import {ref} from "vue";
+
+const editor=ref(false);
+
 </script>
 
 <template>
   <div style="display:flex;margin:20px auto;gap:20px;max-width:900px">
     <div style="flex:1">
       <light-card>
-        <div class="create-topic">
+        <div class="create-topic" @click="editor=true">
           <el-icon><EditPen/></el-icon>点击发表主题...
         </div>
       </light-card>
@@ -35,6 +39,7 @@ import {CollectionTag, EditPen} from "@element-plus/icons-vue";
         </light-card>
       </div>
     </div>
+    <topic-editor :show="editor" @close="editor=false"/>
   </div>
 </template>
 
