@@ -56,7 +56,7 @@ function submitTopic(){
     return
   }
   post('/api/forum/create-topic', {
-    type:editor.type,
+    type:editor.type.id,
     title:editor.title,
     content:editor.text,
   },()=>{
@@ -136,8 +136,13 @@ const editorOptions={
       </template>
       <div style="display:flex;gap:10px">
         <div style="width:150px">
-          <el-select placeholder="选择主体类型..." v-model="editor.type" :disabled="!editor.types.length">
-            <el-option v-for="item in editor.types" :value="item.id" :label="item.name"/>
+          <el-select placeholder="选择主体类型..." value-key="id" v-model="editor.type" :disabled="!editor.types.length">
+            <el-option v-for="item in editor.types" :value="item" :label="item.name">
+              <div>
+                <color-dot :color="item.color"/>
+                <span style="margin-left: 10px">{{item.name}}</span>
+              </div>
+            </el-option>
           </el-select>
         </div>
         <div style="flex:1">
@@ -145,7 +150,11 @@ const editorOptions={
                     style="height:100%"/>
         </div>
       </div>
-      <div style="margin-top:15px;height:300px;overflow:hidden;"
+      <div style="margin-top:5px;font-size:13px;color:grey">
+        <color-dot :color="editor.type?editor.type.color:'#dedede'"/>
+        <span style="margin-left: 5px">{{editor.type ? editor.type.desc : '请在上方选择主题类型'}}</span>
+      </div>
+      <div style="margin-top:15px;height:280px;overflow:hidden;"
            v-loading="editor.uploading"
            element-loading-text="正在上传图片，请稍后">
         <quill-editor v-model:content="editor.text" style="height:calc(100% - 55px)"
