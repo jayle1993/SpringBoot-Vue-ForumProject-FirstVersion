@@ -7,6 +7,7 @@ import {get} from "@/net/index.js"
 import {useStore} from "@/store";
 import axios from "axios";
 import ColorDot from "@/components/ColorDot.vue";
+import router from "@/router";
 
 const store = useStore();
 const editor=ref(false)
@@ -48,7 +49,7 @@ function resetList(){
   topics.end=false
   updateList()
 }
-
+onTopicCreate()
 </script>
 
 <template>
@@ -78,7 +79,8 @@ function resetList(){
         <div v-if="topics.list.length">
           <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px"
                v-infinite-scroll="updateList">
-            <light-card v-for="item in topics.list" class="topic-card">
+            <light-card v-for="item in topics.list" class="topic-card"
+                        @click="router.push('/index/topic-detail/'+item.id)">
               <div style="display:flex">
                 <div>
                   <el-avatar :size="30" :src="`${axios.defaults.baseURL}/images${item.avatar}`"/>
