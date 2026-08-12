@@ -14,16 +14,14 @@ import {useStore} from "@/store";
 defineProps({
   show:Boolean
 })
-
+const store = useStore()
 const emit = defineEmits(['close','success'])
-
 const refEditor = ref()
 const editor = reactive({
   type:null,
   title:'',
   text:'',
   loading: false,
-  types:[]
 })
 
 function initEditor() {
@@ -65,8 +63,7 @@ function submitTopic(){
   })
 }
 
-get('/api/forum/types',data=>editor.types=data)
-Quill.register('modules/ImageResize',ImageResize)
+Quill.register('modules/imageResize',ImageResize)
 Quill.register('modules/ImageExtend',ImageExtend)
 
 const editorOptions={
@@ -136,8 +133,8 @@ const editorOptions={
       </template>
       <div style="display:flex;gap:10px">
         <div style="width:150px">
-          <el-select placeholder="选择主体类型..." value-key="id" v-model="editor.type" :disabled="!editor.types.length">
-            <el-option v-for="item in editor.types" :value="item" :label="item.name">
+          <el-select placeholder="选择主体类型..." value-key="id" v-model="editor.type" :disabled="!store.forum.types.length">
+            <el-option v-for="item in store.forum.types" :value="item" :label="item.name">
               <div>
                 <color-dot :color="item.color"/>
                 <span style="margin-left: 10px">{{item.name}}</span>
