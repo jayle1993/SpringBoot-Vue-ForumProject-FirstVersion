@@ -9,7 +9,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 @Component
@@ -36,6 +36,11 @@ public class CacheUtils {
     public <T> void saveListToCache(String key, List<T> list, long expire){
         String jsonStr = JSONArray.from(list).toJSONString();
         template.opsForValue().set(key, jsonStr, expire, TimeUnit.SECONDS);
+    }
+
+    public void deleteCachePattern(String key){
+        Set<String> keys = Optional.ofNullable(template.keys(key)).orElse(Collections.emptySet());
+        template.delete(keys);
     }
 
     public void deleteCache(String key){
