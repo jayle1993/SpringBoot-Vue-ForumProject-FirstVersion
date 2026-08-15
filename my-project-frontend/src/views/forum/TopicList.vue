@@ -1,6 +1,6 @@
 <script setup>
 import LightCard from "@/components/LightCard.vue";
-import {CircleCheck, Clock, CollectionTag, EditPen, Star} from "@element-plus/icons-vue";
+import {ArrowRightBold, CircleCheck, Clock, CollectionTag, EditPen, FolderOpened, Star} from "@element-plus/icons-vue";
 import TopicEditor from "@/components/TopicEditor.vue";
 import {reactive, ref, watch} from "vue";
 import {get} from "@/net/index.js"
@@ -9,6 +9,7 @@ import axios from "axios";
 import ColorDot from "@/components/ColorDot.vue";
 import router from "@/router";
 import TopicTag from "@/components/TopicTag.vue";
+import TopicCollectList from "@/components/TopicCollectList.vue";
 
 const store = useStore();
 const editor=ref(false)
@@ -19,6 +20,7 @@ const topics=reactive({
   end:false,
   top:[]
 })
+const collects = ref(false)
 
 watch(()=>topics.type,()=> resetList(),{immediate:false})
 
@@ -111,7 +113,11 @@ onTopicCreate()
     </div>
     <div style="width:280px">
       <div style="position:sticky;top:20px">
-        <light-card>
+        <light-card class="collect-list-button" @click="collects=true">
+          <span><el-icon><FolderOpened/></el-icon>查看我的收藏</span>
+          <el-icon style="transform: translateY(3px)"><ArrowRightBold/></el-icon>
+        </light-card>
+        <light-card style="margin-top:10px">
           <div style="font-weight: bold">
             <el-icon><CollectionTag/></el-icon>
             论坛公告
@@ -124,10 +130,23 @@ onTopicCreate()
       </div>
     </div>
     <topic-editor :show="editor" @success="onTopicCreate()" @close="editor=false"/>
+    <topic-collect-list :show="collects" @close="collects=false"/>
   </div>
 </template>
 
 <style lang="less" scoped>
+.collect-list-button{
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  transition: .3s;
+
+  &:hover{
+    cursor: pointer;
+    opacity: 0.6;
+  }
+}
+
 .top-topics {
   display: flex;
 

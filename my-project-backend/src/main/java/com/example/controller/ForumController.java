@@ -69,6 +69,11 @@ public class ForumController {
         return RestBean.success();
     }
 
+    @GetMapping("/collects")
+    public RestBean<List<TopicPreviewVO>> collects(@RequestAttribute(Const.ATTR_USER_ID) int id){
+        return RestBean.success(topicService.listTopicCollects(id));
+    }
+
     private <T> RestBean<T> messageHandle(Supplier<String> action){
         String message = action.get();
         if(message == null)
