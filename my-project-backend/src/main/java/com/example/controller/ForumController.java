@@ -5,10 +5,7 @@ import com.example.entity.dto.Interact;
 import com.example.entity.vo.request.AddCommentVO;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.request.TopicUpdateVO;
-import com.example.entity.vo.response.TopicDetailVO;
-import com.example.entity.vo.response.TopicPreviewVO;
-import com.example.entity.vo.response.TopicTopVO;
-import com.example.entity.vo.response.TopicTypeVO;
+import com.example.entity.vo.response.*;
 import com.example.service.TopicService;
 import com.example.utils.Const;
 import jakarta.annotation.Resource;
@@ -87,6 +84,12 @@ public class ForumController {
     public RestBean<Void> addComment(@Valid @RequestBody AddCommentVO vo,
                                      @RequestAttribute(Const.ATTR_USER_ID) int id){
         return this.messageHandle(()->topicService.createComment(id,vo));
+    }
+
+    @GetMapping("/comments")
+    public RestBean<List<CommentVO>> comments(@RequestParam @Min(0) int tid,
+                                              @RequestParam @Min(0) int page){
+        return RestBean.success(topicService.comments(tid,page+1));
     }
 
     private <T> RestBean<T> messageHandle(Supplier<String> action){

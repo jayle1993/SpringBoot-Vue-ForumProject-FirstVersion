@@ -9,6 +9,7 @@ import com.example.entity.dto.*;
 import com.example.entity.vo.request.AddCommentVO;
 import com.example.entity.vo.request.TopicCreateVO;
 import com.example.entity.vo.request.TopicUpdateVO;
+import com.example.entity.vo.response.CommentVO;
 import com.example.entity.vo.response.TopicDetailVO;
 import com.example.entity.vo.response.TopicPreviewVO;
 import com.example.entity.vo.response.TopicTopVO;
@@ -27,6 +28,7 @@ import java.util.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Service
@@ -114,7 +116,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         if(!textLimitCheck(JSONObject.parseObject(vo.getContent()),2000))
             return "评论内容太多，发文失败";
         String key = Const.FORUM_TOPIC_COMMENT_COUNTER+uid;
-        if(!flowUtils.limitPeriodCounterCheck(key,10,3600))
+        if(!flowUtils.limitPeriodCounterCheck(key,200,3600))
             return "发表评论频繁，请稍后再试！";
         TopicComment comment = new TopicComment();
         comment.setUid(uid);
@@ -122,6 +124,27 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         comment.setTime(new Date());
         commentMapper.insert(comment);
         return null;
+    }
+
+    @Override
+    public List<CommentVO> comments(int tid, int pageNumber) {
+        Page<TopicComment> page = Page.of(pageNumber,10);
+        commentMapper.selectPage(page,Wrappers.<TopicComment>query().eq("tid",tid));
+        return page.getRecords().stream().map(dto->{
+            CommentVO vo = new CommentVO();
+            BeanUtils.copyProperties(dto,vo);
+            if(dto.getQuote()>0){
+                JSONObject object = JSONObject.parseObject(
+                        commentMapper.selectOne(Wrappers.<TopicComment>query().eq("id",dto.getId())).getContent());
+                StringBuilder builder = new StringBuilder();
+                this.shortContent(object.getJSONArray("ops"),builder,ignore->{});
+                vo.setQuote(builder.toString());
+            }
+            CommentVO.User user = new CommentVO.User();
+            this.fillUserDetailsByPrivacy(user,dto.getUid());
+            vo.setUser(user);
+            return vo;
+        }).toList();
     }
 
     @Override
@@ -166,6 +189,7 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         vo.setInteract(interact);
         TopicDetailVO.User user = new TopicDetailVO.User();
         vo.setUser(this.fillUserDetailsByPrivacy(user,topic.getUid()));
+        vo.setComments(commentMapper.selectCount(Wrappers.<TopicComment>query().eq("tid",tid)));
         return vo;
     }
 
@@ -246,19 +270,22 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
         List<String> images = new ArrayList<>();
         StringBuilder previewText = new StringBuilder();
         JSONArray ops = JSONObject.parseObject(topic.getContent()).getJSONArray("ops");
+        this.shortContent(ops,previewText,obj->images.add(obj.toString()));
+        vo.setText(previewText.length()>300?previewText.substring(0,300):previewText.toString());
+        vo.setImages(images);
+        return vo;
+    }
+
+    private void shortContent(JSONArray ops, StringBuilder previewText, Consumer<Object> imageHandle){
         for(Object op : ops){
             Object insert = JSONObject.from(op).get("insert");
             if(insert instanceof String text){
                 if(previewText.length()>=300) continue;
                 previewText.append(text);
             }else if(insert instanceof Map<?,?> map){
-                Optional.ofNullable(map.get("image"))
-                        .ifPresent(obj->images.add(obj.toString()));
+                Optional.ofNullable(map.get("image")).ifPresent(imageHandle);
             }
         }
-        vo.setText(previewText.length()>300?previewText.substring(0,300):previewText.toString());
-        vo.setImages(images);
-        return vo;
     }
 
     private boolean textLimitCheck(JSONObject object,int max){
