@@ -3,7 +3,7 @@ import {useRoute} from "vue-router";
 import {get, post} from "@/net"
 import {computed, reactive, ref} from "vue";
 import axios from "axios";
-import {ArrowLeft, CircleCheck, EditPen, Female, Male, Plus, Star} from "@element-plus/icons-vue";
+import {ArrowLeft, ChatSquare, CircleCheck, Delete, EditPen, Female, Male, Plus, Star} from "@element-plus/icons-vue";
 import {QuillDeltaToHtmlConverter} from 'quill-delta-to-html';
 import Card from "@/components/Card.vue";
 import router from "@/router";
@@ -28,7 +28,7 @@ const edit = ref(false)
 const comment = reactive({
   show:false,
   text:'',
-  quote:-1
+  quote:null
 })
 const init = ()=> get(`api/forum/topic?tid=${tid}`,data=>{
   topic.data=data
@@ -77,6 +77,13 @@ function onCommentAdd(){
   comment.show=false
   loadComments(Math.floor(++topic.data.comments/10)+1)
 }
+
+function deleteComment(id){
+  get(`/api/forum/delete-comment?id=${id}`,()=>{
+    ElMessage.success('删除评论成功！')
+    loadComments(topic.page)
+  })
+}
 </script>
 
 <template>
@@ -93,8 +100,7 @@ function onCommentAdd(){
     </div>
     <div class="topic-main">
       <div class="topic-main-left">
-        <el-avatar :src="axios.defaults.baseURL+'/images'+topic.data.user.avatar"
-                   :size="60"/>
+        <el-avatar :src="store.avatarUserUrl(topic.data.user.avatar)" :size="60"/>
         <div style="font-size:18px;font-weight:bold">
           {{topic.data.user.username}}
           <span style="color:hotpink" v-if="topic.data.user.gender === 1">
@@ -142,7 +148,7 @@ function onCommentAdd(){
       <div v-if="topic.comments">
         <div class="topic-main" style="margin-top:10px" v-for="item in topic.comments">
           <div class="topic-main-left">
-            <el-avatar :src="axios.defaults.baseURL+'/images'+item.user.avatar"
+            <el-avatar :src="store.avatarUserUrl(item.user.avatar)"
                        :size="60"/>
             <div style="font-size:18px;font-weight:bold">
               {{item.user.username}}
@@ -165,7 +171,16 @@ function onCommentAdd(){
             <div style="font-size:13px;color:grey;">
               <div>评论时间:{{new Date(item.time).toLocaleString()}}</div>
             </div>
+            <div v-if="item.quote" class="comment-quote">
+              回复：{{item.quote}}
+            </div>
             <div class="topic-content" v-html="convertToHtml(item.content)"></div>
+            <div style="text-align:right">
+              <el-link :icon="ChatSquare" @click="comment.show=true;comment.quote=item"
+                       type="info">&nbsp;回复评论</el-link>
+              <el-link :icon="Delete" type="danger" v-if="item.user.id === store.user.id"
+                       style="margin-left: 20px" @click="deleteComment(item.id)">&nbsp;删除评论</el-link>
+            </div>
           </div>
         </div>
         <div style="width:fit-content;margin:20px auto">
@@ -181,13 +196,21 @@ function onCommentAdd(){
                   :default-title="topic.data.title" submit-button="更新帖子内容" :submit="updateTopic"/>
     <topic-comment-editor :show="comment.show" @close="comment.show = false" :tid="tid"
                           :quote="comment.quote" @comment="onCommentAdd"/>
-    <div class="add-comment" @click="comment.show = true">
+    <div class="add-comment" @click="comment.show = true;comment.quote = null">
       <el-icon><Plus/></el-icon>
     </div>
   </div>
 </template>
 
 <style lang="less" scoped>
+.comment-quote {
+  font-size: 13px;
+  color: grey;
+  background-color :rgba(94,94,94,0.2);
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 5px;
+}
 .add-comment{
   position: fixed;
   bottom: 20px;
