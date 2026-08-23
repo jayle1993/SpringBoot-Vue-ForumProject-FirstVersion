@@ -14,11 +14,10 @@ import {
 import UserInfo from "@/components/UserInfo.vue";
 import {get} from "@/net";
 import {useStore} from "@/store";
-import {ref} from "vue";
+import {inject, ref} from "vue";
 
 const route = useRoute()
-const store = useStore();
-const loading = ref(true)
+const loading = inject('userLoading')
 const adminMenu = [
   {
     title: '校园论坛管理',icon: Location,sub:[
@@ -40,10 +39,6 @@ const adminMenu = [
   }
 ]
 
-get('api/user/info',(data)=>{
-  store.user=data
-  loading.value = false
-})
 </script>
 
 <template>

@@ -1,5 +1,4 @@
 <script setup>
-import {get} from '@/net'
 import {useRoute} from 'vue-router'
 import {inject, reactive, ref} from "vue";
 import {
@@ -14,6 +13,7 @@ import {
 } from "@element-plus/icons-vue";
 import LightCard from "@/components/LightCard.vue";
 import UserInfo from "@/components/UserInfo.vue";
+import {apiNotificationDelete, apiNotificationDeleteAll, apiNotificationList} from "@/net/api/user";
 
 const userMenu = [
   {
@@ -48,18 +48,18 @@ const searchInput = reactive({
 const notification = ref([])
 
 const loadNotification =
-    () => get('api/notification/list',(data)=>notification.value=data)
+    () => apiNotificationList((data)=>notification.value=data)
 loadNotification()
 
 function confirmNotification(id,url){
-  get(`/api/notification/delete?id=${id}`,()=>{
+  apiNotificationDelete(id,()=>{
     loadNotification()
     window.open(url)
   })
 }
 
 function deleteAllNotification(){
-  get(`/api/notification/delete-all`,loadNotification)
+  apiNotificationDeleteAll(loadNotification)
 }
 </script>
 

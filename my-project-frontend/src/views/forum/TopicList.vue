@@ -2,14 +2,13 @@
 import LightCard from "@/components/LightCard.vue";
 import {ArrowRightBold, CircleCheck, Clock, CollectionTag, EditPen, FolderOpened, Star} from "@element-plus/icons-vue";
 import TopicEditor from "@/components/TopicEditor.vue";
-import {reactive, ref, watch} from "vue";
-import {get} from "@/net/index.js"
+import {onMounted, reactive, ref, watch} from "vue";
 import {useStore} from "@/store";
-import axios from "axios";
 import ColorDot from "@/components/ColorDot.vue";
 import router from "@/router";
 import TopicTag from "@/components/TopicTag.vue";
 import TopicCollectList from "@/components/TopicCollectList.vue";
+import {apiForumTopicList, apiForumTopTopics} from "@/net/api/forum";
 
 const store = useStore();
 const editor=ref(false)
@@ -24,10 +23,9 @@ const collects = ref(false)
 
 watch(()=>topics.type,()=> resetList(),{immediate:false})
 
-get('/api/forum/top-topic',data=>topics.top=data)
 function updateList(){
   if(topics.end) return
-  get(`/api/forum/list-topic?page=${topics.page}&type=${topics.type}`, data=>{
+  apiForumTopicList(topics.page,topics.type,data=>{
     if(data){
       data.forEach(d=>topics.list.push(d))
       topics.page++
@@ -47,6 +45,10 @@ function resetList(){
   updateList()
 }
 onTopicCreate()
+
+onMounted(()=>{
+  apiForumTopTopics(data=>topics.top=data)
+})
 </script>
 
 <template>
