@@ -5,10 +5,12 @@ import router from "@/router";
 const authItemName = "authorize"
 
 const accessHeader = () => {
+    const token = takeAccessToken()?.token || ''
     return {
-        'Authorization': `Bearer ${takeAccessToken().token}`
+        'Authorization': token ? `Bearer ${token}` : ''
     }
 }
+
 
 const defaultError = (error) => {
     console.error(error)

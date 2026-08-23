@@ -82,9 +82,8 @@ get('api/user/info',(data)=>{
       </el-aside>
       <el-container>
         <el-header class="admin-content-header">
-          <div style="flex:1">
-            <user-info/>
-          </div>
+          <div style="flex:1"></div>
+          <user-info/>
         </el-header>
         <el-main>Main</el-main>
       </el-container>

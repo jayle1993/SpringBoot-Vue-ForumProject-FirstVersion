@@ -1,15 +1,12 @@
 <script setup>
-import {get, logout} from '@/net'
-import router from "@/router";
+import {get} from '@/net'
 import {useRoute} from 'vue-router'
-import {reactive, ref} from "vue";
-import {useStore} from "@/store";
+import {inject, reactive, ref} from "vue";
 import {
-  Back,
   Bell,
   ChatDotSquare, Check, Collection, DataLine,
   Document, Files,
-  Location, Lock, Message, Monitor,
+  Location, Lock, Monitor,
   Notification, Operation,
   Position,
   School, Search,
@@ -43,18 +40,12 @@ const userMenu = [
   }
 ]
 const route = useRoute()
-const store = useStore()
-const loading = ref(true)
+const loading = inject("userLoading")
 const searchInput = reactive({
   type:'1',
   text:''
 })
 const notification = ref([])
-
-get('api/user/info',(data)=>{
-  store.user=data
-  loading.value = false
-})
 
 const loadNotification =
     () => get('api/notification/list',(data)=>notification.value=data)
