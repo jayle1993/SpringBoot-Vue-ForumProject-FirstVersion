@@ -77,3 +77,6 @@ export const apiNotificationDeleteAll = (success)=>
 
 export const apiNotificationDelete = (id,success)=>
     get(`/api/notification/delete?id=${id}`,success)
+
+export const apiUserList = (page,size,success)=>
+    get(`api/admin/user/list?page=${page}&size=${size}`,success)
