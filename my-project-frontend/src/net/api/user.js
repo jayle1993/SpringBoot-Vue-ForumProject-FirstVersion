@@ -65,7 +65,6 @@ export const apiUserDetail = (success)=>
 export const apiUserDetailSave = (form,success,failure)=>
     post('/api/user/save-details',form,success,failure)
 
-
 export const apiUserModifyEmail = (form,success)=>
     post('/api/user/modify-email',form,success)
 
@@ -80,3 +79,9 @@ export const apiNotificationDelete = (id,success)=>
 
 export const apiUserList = (page,size,success)=>
     get(`api/admin/user/list?page=${page}&size=${size}`,success)
+
+export const apiUserDetailTotal = (id,success)=>
+    get(`api/admin/user/detail?id=${id}`,success)
+
+export const apiUserSave = (data,success)=>
+    post('api/admin/user/save',data,success)
