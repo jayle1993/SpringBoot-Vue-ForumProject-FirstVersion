@@ -1,10 +1,10 @@
 <script setup>
-import {EditPen, User} from "@element-plus/icons-vue";
+import {EditPen, Unlock, User} from "@element-plus/icons-vue";
 import {reactive, ref, watchEffect} from "vue";
-import {apiUserDetailTotal, apiUserList, apiUserSave} from "@/net/api/user";
+import {apiUserDetailTotal, apiUserList, apiUserModifyPassword, apiUserSave} from "@/net/api/user";
 import {useStore} from "@/store";
 import {get} from "@/net"
-import {ElMessage} from "element-plus";
+import {ElMessage, ElMessageBox} from "element-plus";
 import UserEditor from "@/components/UserEditor.vue";
 
 const store = useStore()
@@ -25,6 +25,19 @@ function userStatus(user){
     return '封禁中'
   else
     return '正常'
+}
+
+function changePassword({id,username}){
+  ElMessageBox.prompt(`您确定要修改用户${username}的密码吗，修改后用户将不能使用原密码登录?`,'修改密码',{
+    inputPattern:/^.{6,20}$/,
+    inputErrorMessage:'密码长度必须在6-20个字符之间',
+    callback:({action,value})=>{
+      if(action === 'confirm'){
+        apiUserModifyPassword({id,password:value},
+            ()=>ElMessage.success('密码修改成功'))
+      }
+    }
+  })
 }
 
 watchEffect(() => apiUserList(userTable.page,userTable.size,data=>{
@@ -69,8 +82,11 @@ watchEffect(() => apiUserList(userTable.page,userTable.size,data=>{
           {{userStatus(row)}}
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center">
+      <el-table-column label="操作" align="center" width="200">
         <template #default="{row}">
+          <el-button type="warning" size="small" :icon="Unlock"
+                     @click="changePassword(row)"
+                     :disabled="row.role === 'admin'">修改密码</el-button>
           <el-button type="primary" size="small" :icon="EditPen"
                      @click="editorRef.openUserEditor(row)"
                      :disabled="row.role === 'admin'">编辑</el-button>
