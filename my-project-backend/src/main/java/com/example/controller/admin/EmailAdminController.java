@@ -1,5 +1,7 @@
 package com.example.controller.admin;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.entity.PageRestBean;
 import com.example.entity.RestBean;
 import com.example.entity.dto.EmailRecord;
 import com.example.service.EmailService;
@@ -18,7 +20,17 @@ public class EmailAdminController {
     EmailService service;
 
     @GetMapping("/list")
-    public RestBean<List<EmailRecord>> listEmailRecord(){
-        return RestBean.success(service.listEmailRecord());
+    public PageRestBean<EmailRecord> listEmailRecord(@RequestParam int page,
+                                        @RequestParam int size){
+        return PageRestBean.success(service.listEmailRecord(page,size));
+    }
+
+    @GetMapping("/resend")
+    public RestBean<Void> resendEmailRecord(@RequestParam int id){
+        if(service.resendEmailRecord(id)){
+            return RestBean.success();
+        }else{
+            return RestBean.failure(400,"邮件重发失败");
+        }
     }
 }
