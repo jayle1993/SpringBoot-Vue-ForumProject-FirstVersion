@@ -194,6 +194,20 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     }
 
     @Override
+    public void deleteTopic(int id) {
+        baseMapper.deleteById(id);
+        cacheUtils.deleteCachePattern(Const.FORUM_TOPIC_PREVIEW_CACHE+"*");
+        baseMapper.deleteTopicCollect(id);
+    }
+
+    @Override
+    public void setTopicTop(int tid, boolean top) {
+        baseMapper.update(null,Wrappers.<Topic>update()
+                .eq("id",tid)
+                .set("top",top));
+    }
+
+    @Override
     public List<TopicPreviewVO> listTopicByPage(int pageNumber, int type) {
         String key = Const.FORUM_TOPIC_PREVIEW_CACHE+pageNumber+":"+type;
         List<TopicPreviewVO> list = cacheUtils.takeListFromCache(key,TopicPreviewVO.class);
