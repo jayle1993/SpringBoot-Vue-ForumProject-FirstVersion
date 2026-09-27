@@ -126,7 +126,8 @@ function deleteComment(id){
         </div>
         <div style="text-align:right;margin-top:30px">
           <interact-button name="编辑帖子" color="dodgerblue" :check="false"
-                           @click="edit=true" style="margin-right:20px"
+                           @check="edit=true" style="margin-right:20px"
+                           :disabled="topic.data.locked"
                            v-if="store.user.id===topic.data.user.id">
             <el-icon><EditPen/></el-icon>
           </interact-button>
