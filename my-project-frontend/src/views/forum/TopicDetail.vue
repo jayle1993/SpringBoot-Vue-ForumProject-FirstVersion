@@ -1,7 +1,18 @@
 <script setup>
 import {useRoute} from "vue-router";
 import {reactive, ref} from "vue";
-import {ArrowLeft, ChatSquare, CircleCheck, Delete, EditPen, Female, Male, Plus, Star} from "@element-plus/icons-vue";
+import {
+  ArrowLeft,
+  ChatSquare,
+  CircleCheck,
+  Delete,
+  EditPen,
+  Female,
+  Lock,
+  Male,
+  Plus,
+  Star
+} from "@element-plus/icons-vue";
 import {QuillDeltaToHtmlConverter} from 'quill-delta-to-html';
 import Card from "@/components/Card.vue";
 import router from "@/router";
@@ -91,6 +102,13 @@ function deleteComment(id){
         <el-button :icon="ArrowLeft" type="info" size="small"
                    plain round @click="router.push('/index')">返回列表</el-button>
         <div style="text-align:center;flex:1">
+          <el-tag size="small" effect="dark" type="warning" disable-transitions
+                  style="margin-right:10px;" v-if="topic.data.locked">
+            <el-icon>
+              <Lock/>
+            </el-icon>
+            已锁定
+          </el-tag>
           <topic-tag :type="topic.data.type"/>
           <span style="font-weight:bold;margin-left:10px;">{{topic.data.title}}</span>
         </div>

@@ -1,6 +1,15 @@
 <script setup>
 import LightCard from "@/components/LightCard.vue";
-import {ArrowRightBold, CircleCheck, Clock, CollectionTag, EditPen, FolderOpened, Star} from "@element-plus/icons-vue";
+import {
+  ArrowRightBold,
+  CircleCheck,
+  Clock,
+  CollectionTag,
+  EditPen,
+  FolderOpened,
+  Lock,
+  Star
+} from "@element-plus/icons-vue";
 import TopicEditor from "@/components/TopicEditor.vue";
 import {onMounted, reactive, ref, watch} from "vue";
 import {useStore} from "@/store";
@@ -93,6 +102,13 @@ onMounted(()=>{
                 </div>
               </div>
               <div style="margin-top:5px">
+                <el-tag size="small" effect="dark" type="warning" disable-transitions
+                        style="margin-right:10px;" v-if="item.locked">
+                  <el-icon>
+                    <Lock/>
+                  </el-icon>
+                  已锁定
+                </el-tag>
                 <topic-tag :type="item.type"/>
                 <span style="font-weight: bold;margin-left:7px">{{item.title}}</span>
               </div>
