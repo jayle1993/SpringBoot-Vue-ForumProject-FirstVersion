@@ -213,6 +213,17 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
     }
 
     @Override
+    public void deleteTopic(int tid, int uid) {
+        int result = baseMapper.delete(Wrappers.<Topic>query()
+                .eq("id",tid)
+                .eq("uid",uid));
+        if(result>0){
+            cacheUtils.deleteCachePattern(Const.FORUM_TOPIC_PREVIEW_CACHE+"*");
+            baseMapper.deleteTopicCollect(tid);
+        }
+    }
+
+    @Override
     public void setTopicTop(int tid, boolean top) {
         baseMapper.update(null,Wrappers.<Topic>update()
                 .eq("id",tid)
@@ -233,6 +244,11 @@ public class TopicServiceImpl extends ServiceImpl<TopicMapper, Topic> implements
                 .eq("id",tid)
                 .set("invisible",invisible));
         cacheUtils.deleteCachePattern(Const.FORUM_TOPIC_PREVIEW_CACHE+"*");
+    }
+
+    @Override
+    public List<Topic> listTopicByUser(int uid) {
+        return baseMapper.selectList(Wrappers.<Topic>query().eq("uid",uid));
     }
 
     @Override
