@@ -15,6 +15,8 @@ const userTable = reactive({
   total: 0,
   data: []
 })
+const keyword = ref('')
+const searchText = ref('')
 
 function userStatus(user){
   if(user.mute && user.banned)
@@ -40,7 +42,7 @@ function changePassword({id,username}){
   })
 }
 
-watchEffect(() => apiUserList(userTable.page,userTable.size,data=>{
+watchEffect(() => apiUserList(userTable.page,userTable.size,keyword.value,data=>{
   userTable.total = data.total
   userTable.data = data.list
 }))
@@ -48,12 +50,22 @@ watchEffect(() => apiUserList(userTable.page,userTable.size,data=>{
 
 <template>
   <div class="user-admin">
-    <div class="title">
-      <el-icon><User/></el-icon>
-      论坛用户列表
-    </div>
-    <div class="desc">
-      在这里管理论坛的所有用户，包括账户信息，封禁和禁言处理。
+    <div class="user-admin-header">
+      <div>
+        <div class="title">
+          <el-icon><User/></el-icon>
+          论坛用户列表
+        </div>
+        <div class="desc">
+          在这里管理论坛的所有用户，包括账户信息，封禁和禁言处理。
+        </div>
+      </div>
+      <div>
+        <el-input :prefix-icon="Search" placeholder="搜索帖子标题..."
+                  clearable @clear="keyword=''"
+                  @keydown.enter="keyword=searchText"
+                  v-model="searchText"/>
+      </div>
     </div>
     <el-table :data="userTable.data" height="320">
       <el-table-column prop="id" label="编号" width="80"/>
@@ -107,6 +119,12 @@ watchEffect(() => apiUserList(userTable.page,userTable.size,data=>{
 .user-admin{
   .title{
     font-weight: bold;
+  }
+
+  .user-admin-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
 
   .desc{
