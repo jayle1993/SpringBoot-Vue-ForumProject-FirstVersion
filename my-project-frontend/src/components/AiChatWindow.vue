@@ -3,11 +3,16 @@
 import {ref} from "vue";
 import {CloseBold} from "@element-plus/icons-vue";
 import {apiChatWithAI} from "@/net/api/ai";
+import MarkdownIt from "markdown-it";
 
+const md = new MarkdownIt()
 const isOpen = ref(false)
 const inputText = ref('')
 const messages = ref([])
 const chatLoading = ref(false)
+const renderMarkdown = (text) => {
+  return md.render(text)
+}
 const sendMessage = () => {
   if(inputText.value){
     messages.value.push({
@@ -52,8 +57,11 @@ const sendMessage = () => {
       <div class="chat-window__messages">
         <div v-for="(message, index) in messages" :key="index"
              :class="[`message-${message.type}`]">
-          <div class="message-text">
+          <div class="message-text" v-if="message.type === 'user'">
             {{ message.text }}
+          </div>
+          <div class="message-text markdown-body" v-if="message.type==='assistant'"
+              v-html="renderMarkdown(message.text)">
           </div>
         </div>
       </div>
@@ -220,5 +228,12 @@ const sendMessage = () => {
     opacity: 1;
     transform: translateY(0);
   }
+}
+</style>
+
+<style lang="less">
+.markdown-body{
+  p:first-child{margin-top:0;}
+  p:last-child{margin-bottom:0;}
 }
 </style>
