@@ -53,4 +53,4 @@ spring:
     key: 2b509bea2ac14f47ade1daa40ac6a8ef
   ai:
     deepseek:
-      api-key: 'sk-93d18c4a79244705ad21d6a2b99e588f'
+      api-key: 'sk-cd53c54a2ce6404a8fa9cc4b98f311e9'
